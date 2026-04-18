@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque - Lanchonete</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            flex: 0.5;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+            flex: 0.5;
+        }
+
+        .btn-success:hover {
+            background: #40c057;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .inventory-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .inventory-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .inventory-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .inventory-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .product-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .product-category {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .product-quantity {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .quantity-low {
+            color: #ff6b6b;
+        }
+
+        .quantity-good {
+            color: #51cf66;
+        }
+
+        .quantity-medium {
+            color: #ffd43b;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.9em;
+            flex: 0 !important;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 4px solid #667eea;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d3f9d8;
+            color: #2f9e44;
+            border-left: 4px solid #51cf66;
+        }
+
+        .alert-danger {
+            background: #ffe0e0;
+            color: #c92a2a;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .alert-warning {
+            background: #fff3bf;
+            color: #f08c00;
+            border-left: 4px solid #ffd43b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍔 Controle de Estoque</h1>
+            <p>Lanchonete - Gerenciamento de Produtos</p>
+        </div>
+
+        <div class="content">
+            <!-- Seção de Adicionar Produto -->
+            <div class="section">
+                <h2>Adicionar Produto</h2>
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="productName">Nome do Produto *</label>
+                        <input type="text" id="productName" placeholder="Ex: Hambúrguer" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productCategory">Categoria *</label>
+                        <select id="productCategory" required>
+                            <option value="">Selecione uma categoria</option>
+                            <option value="Lanches">Lanches</option>
+                            <option value="Bebidas">Bebidas</option>
+                            <option value="Acompanhamentos">Acompanhamentos</option>
+                            <option value="Sobremesas">Sobremesas</option>
+                            <option value="Ingredientes">Ingredientes</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productQuantity">Quantidade Inicial *</label>
+                        <input type="number" id="productQuantity" placeholder="0" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productMinimum">Quantidade Mínima *</label>
+                        <input type="number" id="productMinimum" placeholder="10" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productPrice">Preço (Opcional)</label>
+                        <input type="number" id="productPrice" placeholder="0.00" min="0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productDescription">Descrição (Opcional)</label>
+                        <textarea id="productDescription" placeholder="Informações adicionais..." rows="3"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">➕ Adicionar Produto</button>
+                        <button type="reset" class="btn-secondary">Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Seção de Busca e Filtros -->
+            <div class="section">
+                <h2>Inventário</h2>
+                
+                <input type="text" id="searchBox" class="search-box" placeholder="🔍 Buscar produtos...">
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="filterProducts('todos')">Todos</button>
+                    <button class="tab" onclick="filterProducts('baixo')">⚠️ Baixo Estoque</button>
+                    <button class="tab" onclick="filterProducts('categoria')">Categorias</button>
+                </div>
+
+                <div id="categoryFilter" style="display: none; margin-bottom: 15px;">
+                    <select id="filterCategory" onchange="filterByCategory()">
+                        <option value="">Todas as categorias</option>
+                        <option value="Lanches">Lanches</option>
+                        <option value="Bebidas">Bebidas</option>
+                        <option value="Acompanhamentos">Acompanhamentos</option>
+                        <option value="Sobremesas">Sobremesas</option>
+                        <option value="Ingredientes">Ingredientes</option>
+                    </select>
+                </div>
+
+                <div id="statsContainer" class="stats">
+                    <div class="stat-card">
+                        <h3>Total de Produtos</h3>
+                        <div class="value" id="totalProducts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Itens em Estoque</h3>
+                        <div class="value" id="totalItems">0</div>
+                    </div>
+                </div>
+
+                <div id="alertContainer" style="margin-top: 15px;"></div>
+                <div id="productsList" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class InventorySystem {
+            constructor() {
+                this.products = this.loadProducts();
+                this.currentFilter = 'todos';
+                this.init();
+            }
+
+            init() {
+                this.attachEventListeners();
+                this.render();
+            }
+
+            attachEventListeners() {
+                document.getElementById('productForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addProduct();
+                });
+
+                document.getElementById('searchBox').addEventListener('input', () => {
+                    this.render();
+                });
+            }
+
+            addProduct() {
+                const product = {
+                    id: Date.now(),
+                    name: document.getElementById('productName').value,
+                    category: document.getElementById('productCategory').value,
+                    quantity: parseInt(document.getElementById('productQuantity').value),
+                    minimum: parseInt(document.getElementById('productMinimum').value),
+                    price: parseFloat(document.getElementById('productPrice').value) || 0,
+                    description: document.getElementById('productDescription').value,
+                    createdAt: new Date().toLocaleDateString('pt-BR')
+                };
+
+                this.products.push(product);
+                this.saveProducts();
+                this.render();
+                this.showAlert('Produto adicionado com sucesso! ✓', 'success');
+                document.getElementById('productForm').reset();
+            }
+
+            deleteProduct(id) {
+                if (confirm('Tem certeza que deseja deletar este produto?')) {
+                    this.products = this.products.filter(p => p.id !== id);
+                    this.saveProducts();
+                    this.render();
+                    this.showAlert('Produto removido com sucesso! ✓', 'success');
+                }
+            }
+
+            updateQuantity(id, newQuantity) {
+                const product = this.products.find(p => p.id === id);
+                if (product) {
+                    product.quantity = Math.max(0, newQuantity);
+                    this.saveProducts();
+                    this.render();
+                }
+            }
+
+            addToQuantity(id, amount) {
+                const product = this.products.find(p => p.id === id);
+                if (product) {
+                    product.quantity = Math.max(0, product.quantity + amount);
+                    this.saveProducts();
+                    this.render();
+                }
+            }
+
+            getFilteredProducts() {
+                let filtered = this.products;
+
+                // Filtro por busca
+                const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+                if (searchTerm) {
+                    filtered = filtered.filter(p =>
+                        p.name.toLowerCase().includes(searchTerm) ||
+                        p.category.toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                // Filtro por status
+                if (this.currentFilter === 'baixo') {
+                    filtered = filtered.filter(p => p.quantity <= p.minimum);
+                } else if (this.currentFilter === 'categoria') {
+                    const category = document.getElementById('filterCategory').value;
+                    if (category) {
+                        filtered = filtered.filter(p => p.category === category);
+                    }
+                }
+
+                return filtered.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            getQuantityStatus(quantity, minimum) {
+                if (quantity <= minimum) return 'low';
+                if (quantity <= minimum * 1.5) return 'medium';
+                return 'good';
+            }
+
+            getStatusLabel(status) {
+                switch(status) {
+                    case 'low': return '🔴 Crítico';
+                    case 'medium': return '🟡 Médio';
+                    case 'good': return '🟢 Bom';
+                    default: return '';
+                }
+            }
+
+            showAlert(message, type) {
+                const container = document.getElementById('alertContainer');
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type}`;
+                alert.textContent = message;
+                alert.style.animation = 'slideIn 0.3s ease';
+                container.innerHTML = '';
+                container.appendChild(alert);
+
+                setTimeout(() => {
+                    alert.remove();
+                }, 3000);
+            }
+
+            checkLowStock() {
+                const lowStockProducts = this.products.filter(p => p.quantity <= p.minimum);
+                if (lowStockProducts.length > 0) {
+                    return `⚠️ ${lowStockProducts.length} produto(s) com estoque baixo!`;
+                }
+                return null;
+            }
+
+            renderProductsList() {
+                const filtered = this.getFilteredProducts();
+                const container = document.getElementById('productsList');
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 3em; margin-bottom: 10px;">📦</div>
+                            <p>Nenhum produto encontrado</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(product => {
+                    const status = this.getQuantityStatus(product.quantity, product.minimum);
+                    const statusClass = `quantity-${status}`;
+                    const statusLabel = this.getStatusLabel(status);
+
+                    return `
+                        <div class="product-item">
+                            <div class="product-info">
+                                <div class="product-name">${product.name}</div>
+                                <div class="product-category">${product.category}</div>
+                                <div class="product-quantity ${statusClass}">
+                                    ${statusLabel} - Estoque: ${product.quantity} un.
+                                </div>
+                                ${product.price ? `<div style="color: #667eea; font-weight: 500; margin-top: 5px;">R$ ${product.price.toFixed(2)}</div>` : ''}
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn-small btn-danger" onclick="inventory.deleteProduct(${product.id})">🗑️</button>
+                                <button class="btn-small btn-success" onclick="inventory.addToQuantity(${product.id}, 1)">➕</button>
+                                <button class="btn-small btn-danger" onclick="inventory.addToQuantity(${product.id}, -1)">➖</button>
+                                <input type="number" value="${product.quantity}" min="0" 
+                                       onchange="inventory.updateQuantity(${product.id}, parseInt(this.value))"
+                                       style="width: 70px; padding: 8px; border: 2px solid #ddd; border-radius: 4px;">
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderStats() {
+                document.getElementById('totalProducts').textContent = this.products.length;
+                document.getElementById('totalItems').textContent = 
+                    this.products.reduce((sum, p) => sum + p.quantity, 0);
+
+                const alertContainer = document.getElementById('alertContainer');
+                const lowStockWarning = this.checkLowStock();
+                
+                if (lowStockWarning) {
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-warning';
+                    alert.textContent = lowStockWarning;
+                    alertContainer.innerHTML = '';
+                    alertContainer.appendChild(alert);
+                } else {
+                    alertContainer.innerHTML = '';
+                }
+            }
+
+            render() {
+                this.renderProductsList();
+                this.renderStats();
+            }
+
+            saveProducts() {
+                localStorage.setItem('products', JSON.stringify(this.products));
+            }
+
+            loadProducts() {
+                const saved = localStorage.getItem('products');
+                return saved ? JSON.parse(saved) : [];
+            }
+        }
+
+        // Funções globais para filtros
+        function filterProducts(filter) {
+            inventory.currentFilter = filter;
+            
+            // Atualizar UI dos tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Mostrar/esconder seletor de categoria
+            document.getElementById('categoryFilter').style.display = 
+                filter === 'categoria' ? 'block' : 'none';
+            
+            inventory.render();
+        }
+
+        function filterByCategory() {
+            inventory.render();
+        }
+
+        // Inicializar sistema
+        const inventory = new InventorySystem();
+
+        // Adicionar animação
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
